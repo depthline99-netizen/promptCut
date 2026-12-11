@@ -165,8 +165,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             val loaded = ClipAnalyzer.load(ctx, uris, next)
             clips += loaded
             cachedFrames = null
-            status = if (loaded.size < uris.size) "Some files couldn't be read and were skipped." else null
-            understand()
+            // Import must remain stable on older Android decoders. Automatic frame/ML analysis
+            // is deferred until the user explicitly asks the AI to create an edit.
+            analyzing = false
+            status = when {
+                loaded.isEmpty() -> "Couldn't read this video. Try another file."
+                loaded.size < uris.size -> "Some files couldn't be read and were skipped."
+                else -> null
+            }
         }
     }
 
