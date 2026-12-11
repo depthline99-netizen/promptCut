@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,11 +25,11 @@ object ClipAnalyzer {
         uris.mapIndexedNotNull { i, uri ->
             try {
                 val meta = context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
-                    MediaMetadataRetriever().use { retriever ->
+                    MediaMetadataRetriever().use retrieverUse@ { retriever ->
                         // Use the granted file descriptor from Android's Photo Picker.
                         retriever.setDataSource(pfd.fileDescriptor)
                         val durMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-                        if (durMs <= 0L) return@use null
+                        if (durMs <= 0L) return@retrieverUse null
                         var w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
                         var h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
                         val rot = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
